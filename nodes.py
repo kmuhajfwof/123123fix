@@ -1852,9 +1852,6 @@ class WanVideoAnimateEmbeds:
             resized_bg_images = resized_bg_images.to(offload_device, dtype=vae.dtype)
 
         if ref_images is not None:
-            ref_images = _preprocess_ts_reference_images(
-                ref_images, denoised=denoised, seedvr=seedvr, low_quality=low_quality, tiktok_mod=tiktok_mod
-            )
             if ref_images.shape[1] != H or ref_images.shape[2] != W:
                 resized_ref_images = common_upscale(ref_images.movedim(-1, 1), W, H, "lanczos", "disabled").movedim(
                     0, 1
@@ -1903,9 +1900,6 @@ class WanVideoAnimateEmbeds:
             resized_face_images = resized_face_images.to(offload_device, dtype=vae.dtype)
 
         if start_ref_image is not None:
-            start_ref_image = _preprocess_ts_reference_images(
-                start_ref_image, denoised=denoised, seedvr=seedvr, low_quality=low_quality, tiktok_mod=tiktok_mod
-            )
             if start_ref_image.shape[1] != H or start_ref_image.shape[2] != W:
                 resized_start_ref_image = common_upscale(
                     start_ref_image.movedim(-1, 1), W, H, "lanczos", "disabled"
