@@ -3171,7 +3171,7 @@ class WanVideoSampler:
                                         prev_cm_tail_bgr8,
                                         ref_rgb01=ref_rgb01.astype(np.float32) if ref_rgb01 is not None else None,
                                         use_denoised=False,
-                                        use_low_quality=ts_low_quality and apply_ts_this_chunk,
+                                        use_low_quality=False,
                                         use_tiktok=ts_tiktok_mod and apply_ts_this_chunk,
                                         denoise_strength=ts_denoise_strength,
                                     )
@@ -3220,6 +3220,21 @@ class WanVideoSampler:
                                 log.info(
                                     f"Denoise applied to last frame of chunk {iteration_count} (strength={ts_denoise_strength})"
                                 )
+
+                            # Low quality upscale on the last frame
+                            if ts_low_quality and tscm is not None and not is_last_chunk and apply_ts_this_chunk:
+                                ref_rgb01_lq = (
+                                    ((current_ref_images.permute(1, 2, 3, 0).float() + 1.0) * 0.5)
+                                    .clamp(0.0, 1.0)
+                                    .cpu()
+                                    .numpy()
+                                    .astype(np.float32)
+                                )
+                                ref_rgb01_lq = tscm.low_quality_rgb01_frames(ref_rgb01_lq)
+                                current_ref_images = (
+                                    torch.from_numpy(ref_rgb01_lq).permute(3, 0, 1, 2).to(vae.dtype) * 2.0 - 1.0
+                                )
+                                log.info(f"Low quality applied to last frame of chunk {iteration_count}")
 
                             # SeedVR upscale on the last frame before it becomes reference for the next chunk
                             if ts_seedvr and tscm is not None and not is_last_chunk and apply_ts_this_chunk:
